@@ -1,0 +1,3267 @@
+{
+  "__elements": {},
+  "__requires": [
+    {
+      "type": "panel",
+      "id": "barchart",
+      "name": "Bar chart",
+      "version": ""
+    },
+    {
+      "type": "grafana",
+      "id": "grafana",
+      "name": "Grafana",
+      "version": "12.3.1"
+    },
+    {
+      "type": "panel",
+      "id": "piechart",
+      "name": "Pie chart",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "stat",
+      "name": "Stat",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "table",
+      "name": "Table",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "timeseries",
+      "name": "Time series",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "traces",
+      "name": "Traces",
+      "version": ""
+    },
+    {
+      "type": "datasource",
+      "id": "tempo",
+      "name": "Tempo",
+      "version": ""
+    }
+  ],
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "description": "Converted from the Tempo/Tempo GitHub Copilot dashboard to Grafana Tempo. Panels use Tempo TraceQL and TraceQL metrics against OpenTelemetry span/resource attributes such as resource.service.name, span.gen_ai.operation.name, span.gen_ai.response.model, span.gen_ai.usage.input_tokens, span.gen_ai.usage.output_tokens, and span.copilot_chat.time_to_first_token. Metric panels require Tempo TraceQL metrics support to be enabled. Tempo fix: split summary stats into individual cards to avoid duplicate count_over_time labels, changed chat/tool summary to chat/hook/tool counts, and added span-name fallbacks for model charts. Clean-up pass: fixed summary/legend names, TTFT unit, top tool panel readability, token panel readability, and recent operations trace search.\n\nLabel cleanup version: uses TraceQL grouped labels and Grafana rename-by-regex transformations to remove raw count_over_time/sum_over_time/p=... legend text.",
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "external link",
+      "includeVars": false,
+      "keepTime": false,
+      "tags": [],
+      "targetBlank": true,
+      "title": "Tempo TraceQL docs",
+      "tooltip": "Grafana Tempo TraceQL documentation",
+      "type": "link",
+      "url": "https://grafana.com/docs/tempo/latest/traceql/"
+    }
+  ],
+  "panels": [
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 100,
+      "panels": [],
+      "title": "Summary",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "tempo",
+        "uid": "${tempo_ds}"
+      },
+      "description": "Total spans with gen_ai.operation.name over the selected time range.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "displayName": "Total Operations",
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 3,
+        "x": 0,
+        "y": 1
+      },
+      "id": 201,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "sum"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "text": {},
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "pluginVersion": "12.3.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "tempo",
+            "uid": "${tempo_ds}"
+          },
+          "query": "{ resource.service.name =~ \"${source:regex}\" && span.gen_ai.operation.name != nil } | count_over_time()",
+          "queryType": "traceql",
+          "refId": "A",
+          "legendFormat": "Total Operations"
+        }
+      ],
+      "title": "Total Operations",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "tempo",
+        "uid": "${tempo_ds}"
+      },
+      "description": "Input Tokens",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "purple"
+          },
+          "displayName": "Input Tokens",
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 3,
+        "x": 3,
+        "y": 1
+      },
+      "id": 202,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "sum"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "text": {},
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "pluginVersion": "12.3.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "tempo",
+            "uid": "${tempo_ds}"
+          },
+          "query": "{ resource.service.name =~ \"${source:regex}\" && span.gen_ai.usage.input_tokens != nil } | sum_over_time(span.gen_ai.usage.input_tokens)",
+          "queryType": "traceql",
+          "refId": "A",
+          "legendFormat": "Input Tokens"
+        }
+      ],
+      "title": "Input Tokens",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "tempo",
+        "uid": "${tempo_ds}"
+      },
+      "description": "Output Tokens",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          },
+          "displayName": "Output Tokens",
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 3,
+        "x": 6,
+        "y": 1
+      },
+      "id": 203,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "sum"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "text": {},
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "pluginVersion": "12.3.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "tempo",
+            "uid": "${tempo_ds}"
+          },
+          "query": "{ resource.service.name =~ \"${source:regex}\" && span.gen_ai.usage.output_tokens != nil } | sum_over_time(span.gen_ai.usage.output_tokens)",
+          "queryType": "traceql",
+          "refId": "A",
+          "legendFormat": "Output Tokens"
+        }
+      ],
+      "title": "Output Tokens",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "tempo",
+        "uid": "${tempo_ds}"
+      },
+      "description": "Avg Response",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "orange"
+          },
+          "displayName": "Avg Response",
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "s",
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 3,
+        "x": 9,
+        "y": 1
+      },
+      "id": 204,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "mean"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "text": {},
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "pluginVersion": "12.3.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "tempo",
+            "uid": "${tempo_ds}"
+          },
+          "query": "{ resource.service.name =~ \"${source:regex}\" && span.gen_ai.operation.name != nil } | avg_over_time(span:duration)",
+          "queryType": "traceql",
+          "refId": "A",
+          "legendFormat": "Avg Response"
+        }
+      ],
+      "title": "Avg Response",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "tempo",
+        "uid": "${tempo_ds}"
+      },
+      "description": "LLM Calls",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "semi-dark-blue"
+          },
+          "displayName": "LLM Calls",
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 3,
+        "x": 12,
+        "y": 1
+      },
+      "id": 205,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "sum"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "text": {},
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "pluginVersion": "12.3.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "tempo",
+            "uid": "${tempo_ds}"
+          },
+          "query": "{ resource.service.name =~ \"${source:regex}\" && span.gen_ai.operation.name = \"chat\" } | count_over_time()",
+          "queryType": "traceql",
+          "refId": "A",
+          "legendFormat": "LLM Calls"
+        }
+      ],
+      "title": "LLM Calls",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "tempo",
+        "uid": "${tempo_ds}"
+      },
+      "description": "Counts execute_hook spans. This replaces the Azure-only distinct Chat Sessions card because TraceQL metrics does not provide dcount/session distinct aggregation.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "semi-dark-green"
+          },
+          "displayName": "Hook Calls",
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 3,
+        "x": 15,
+        "y": 1
+      },
+      "id": 206,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "sum"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "text": {},
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "pluginVersion": "12.3.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "tempo",
+            "uid": "${tempo_ds}"
+          },
+          "query": "{ resource.service.name =~ \"${source:regex}\" && span.gen_ai.operation.name = \"execute_hook\" } | count_over_time()",
+          "queryType": "traceql",
+          "refId": "A",
+          "legendFormat": "Hook Calls"
+        }
+      ],
+      "title": "Hook Calls",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "tempo",
+        "uid": "${tempo_ds}"
+      },
+      "description": "Tool Calls",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "semi-dark-purple"
+          },
+          "displayName": "Tool Calls",
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 3,
+        "x": 18,
+        "y": 1
+      },
+      "id": 207,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "sum"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "text": {},
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "pluginVersion": "12.3.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "tempo",
+            "uid": "${tempo_ds}"
+          },
+          "query": "{ resource.service.name =~ \"${source:regex}\" && span.gen_ai.operation.name = \"execute_tool\" } | count_over_time()",
+          "queryType": "traceql",
+          "refId": "A",
+          "legendFormat": "Tool Calls"
+        }
+      ],
+      "title": "Tool Calls",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "tempo",
+        "uid": "${tempo_ds}"
+      },
+      "description": "Avg TTFT",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "semi-dark-orange"
+          },
+          "displayName": "Avg TTFT",
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "ms",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 3,
+        "x": 21,
+        "y": 1
+      },
+      "id": 208,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "mean"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "text": {},
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "pluginVersion": "12.3.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "tempo",
+            "uid": "${tempo_ds}"
+          },
+          "query": "{ resource.service.name =~ \"${source:regex}\" && span.copilot_chat.time_to_first_token != nil } | avg_over_time(span.copilot_chat.time_to_first_token)",
+          "queryType": "traceql",
+          "refId": "A",
+          "legendFormat": "Avg TTFT"
+        }
+      ],
+      "title": "Avg TTFT",
+      "type": "stat"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 7
+      },
+      "id": 101,
+      "panels": [],
+      "title": "Usage Over Time",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "tempo",
+        "uid": "${tempo_ds}"
+      },
+      "description": "Operation span counts over time grouped by gen_ai.operation.name.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "normal"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 8
+      },
+      "id": 1,
+      "maxDataPoints": 60,
+      "options": {
+        "legend": {
+          "calcs": [
+            "sum"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": true,
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "12.3.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "tempo",
+            "uid": "${tempo_ds}"
+          },
+          "query": "{ resource.service.name =~ \"${source:regex}\" && span.gen_ai.operation.name != nil } | count_over_time() by (span.gen_ai.operation.name)",
+          "queryType": "traceql",
+          "refId": "A",
+          "legendFormat": "{{span.gen_ai.operation.name}}"
+        }
+      ],
+      "title": "Operations Over Time",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "tempo",
+        "uid": "${tempo_ds}"
+      },
+      "description": "Total token consumption over time. Uses gen_ai.response.model when present and also includes a span:name fallback for spans where the model is only embedded in the operation/span name.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "Tokens",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "normal"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      },
+      "id": 2,
+      "maxDataPoints": 60,
+      "options": {
+        "legend": {
+          "calcs": [
+            "sum"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": true,
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "12.3.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "tempo",
+            "uid": "${tempo_ds}"
+          },
+          "query": "{ resource.service.name =~ \"${source:regex}\" && span.gen_ai.usage.input_tokens != nil && span.gen_ai.response.model != nil } | sum_over_time(span.gen_ai.usage.input_tokens) by (span.gen_ai.response.model)",
+          "queryType": "traceql",
+          "refId": "A",
+          "legendFormat": "Input {{span.gen_ai.response.model}}"
+        },
+        {
+          "datasource": {
+            "type": "tempo",
+            "uid": "${tempo_ds}"
+          },
+          "query": "{ resource.service.name =~ \"${source:regex}\" && span.gen_ai.usage.output_tokens != nil && span.gen_ai.response.model != nil } | sum_over_time(span.gen_ai.usage.output_tokens) by (span.gen_ai.response.model)",
+          "queryType": "traceql",
+          "refId": "B",
+          "legendFormat": "Output {{span.gen_ai.response.model}}"
+        },
+        {
+          "datasource": {
+            "type": "tempo",
+            "uid": "${tempo_ds}"
+          },
+          "query": "{ resource.service.name =~ \"${source:regex}\" && span.gen_ai.usage.input_tokens != nil && span:name =~ \".*(chat|embeddings|embedding|gpt|claude|gemini).*\" } | sum_over_time(span.gen_ai.usage.input_tokens) by (span:name)",
+          "queryType": "traceql",
+          "refId": "C",
+          "legendFormat": "Input {{span:name}}"
+        },
+        {
+          "datasource": {
+            "type": "tempo",
+            "uid": "${tempo_ds}"
+          },
+          "query": "{ resource.service.name =~ \"${source:regex}\" && span.gen_ai.usage.output_tokens != nil && span:name =~ \".*(chat|embeddings|embedding|gpt|claude|gemini).*\" } | sum_over_time(span.gen_ai.usage.output_tokens) by (span:name)",
+          "queryType": "traceql",
+          "refId": "D",
+          "legendFormat": "Output {{span:name}}"
+        }
+      ],
+      "title": "Token Consumption Over Time by Model",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 16
+      },
+      "id": 102,
+      "panels": [],
+      "title": "Model Performance",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "tempo",
+        "uid": "${tempo_ds}"
+      },
+      "description": "Breakdown by gen_ai.response.model when present, plus span:name fallback for Copilot traces where model names are embedded in the span name.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            }
+          },
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 17
+      },
+      "id": 3,
+      "options": {
+        "displayLabels": [
+          "name",
+          "percent"
+        ],
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "values": [
+            "value",
+            "percent"
+          ]
+        },
+        "pieType": "donut",
+        "reduceOptions": {
+          "calcs": [
+            "sum"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "sort": "desc",
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "12.3.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "tempo",
+            "uid": "${tempo_ds}"
+          },
+          "query": "{ resource.service.name =~ \"${source:regex}\" && span.gen_ai.response.model != nil } | count_over_time() by (span.gen_ai.response.model)",
+          "queryType": "traceql",
+          "refId": "A",
+          "legendFormat": "{{span.gen_ai.response.model}}"
+        },
+        {
+          "datasource": {
+            "type": "tempo",
+            "uid": "${tempo_ds}"
+          },
+          "query": "{ resource.service.name =~ \"${source:regex}\" && span:name =~ \".*(chat|embeddings|embedding|gpt|claude|gemini).*\" } | count_over_time() by (span:name)",
+          "queryType": "traceql",
+          "refId": "B",
+          "legendFormat": "{{span:name}}"
+        }
+      ],
+      "title": "Model / Span Usage Distribution",
+      "type": "piechart",
+      "transformations": [
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": ".*p=0\\\\.5.*span\\\\.gen_ai\\\\.response\\\\.model=\"([^\"]+)\".*",
+            "renamePattern": "P50 $1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": ".*p=0\\\\.9.*span\\\\.gen_ai\\\\.response\\\\.model=\"([^\"]+)\".*",
+            "renamePattern": "P90 $1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": ".*p=0\\\\.5.*span:name=\"([^\"]+)\".*",
+            "renamePattern": "P50 $1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": ".*p=0\\\\.9.*span:name=\"([^\"]+)\".*",
+            "renamePattern": "P90 $1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": ".*span\\\\.gen_ai\\\\.response\\\\.model=\"([^\"]+)\".*",
+            "renamePattern": "$1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": ".*span:name=\"([^\"]+)\".*",
+            "renamePattern": "$1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": ".*span\\\\.gen_ai\\\\.tool\\\\.name=\"([^\"]+)\".*",
+            "renamePattern": "$1"
+          }
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "tempo",
+        "uid": "${tempo_ds}"
+      },
+      "description": "Average and P90 response duration grouped by gen_ai.response.model and by model-like span:name fallback.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "fillOpacity": 80,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineWidth": 1,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 17
+      },
+      "id": 4,
+      "options": {
+        "barRadius": 0.05,
+        "barWidth": 0.7,
+        "fullHighlight": false,
+        "groupWidth": 0.7,
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "orientation": "horizontal",
+        "showValue": "auto",
+        "stacking": "none",
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        },
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0
+      },
+      "pluginVersion": "12.3.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "tempo",
+            "uid": "${tempo_ds}"
+          },
+          "query": "{ resource.service.name =~ \"${source:regex}\" && span.gen_ai.response.model != nil } | avg_over_time(span:duration) by (span.gen_ai.response.model)",
+          "queryType": "traceql",
+          "refId": "A",
+          "legendFormat": "Avg {{span.gen_ai.response.model}}"
+        },
+        {
+          "datasource": {
+            "type": "tempo",
+            "uid": "${tempo_ds}"
+          },
+          "query": "{ resource.service.name =~ \"${source:regex}\" && span.gen_ai.response.model != nil } | quantile_over_time(span:duration, .90) by (span.gen_ai.response.model)",
+          "queryType": "traceql",
+          "refId": "B",
+          "legendFormat": "P90 {{span.gen_ai.response.model}}"
+        },
+        {
+          "datasource": {
+            "type": "tempo",
+            "uid": "${tempo_ds}"
+          },
+          "query": "{ resource.service.name =~ \"${source:regex}\" && span:name =~ \".*(chat|embeddings|embedding|gpt|claude|gemini).*\" } | avg_over_time(span:duration) by (span:name)",
+          "queryType": "traceql",
+          "refId": "C",
+          "legendFormat": "Avg {{span:name}}"
+        },
+        {
+          "datasource": {
+            "type": "tempo",
+            "uid": "${tempo_ds}"
+          },
+          "query": "{ resource.service.name =~ \"${source:regex}\" && span:name =~ \".*(chat|embeddings|embedding|gpt|claude|gemini).*\" } | quantile_over_time(span:duration, .90) by (span:name)",
+          "queryType": "traceql",
+          "refId": "D",
+          "legendFormat": "P90 {{span:name}}"
+        }
+      ],
+      "title": "Response Duration by Model / Span Name (Avg / P90)",
+      "type": "barchart",
+      "transformations": [
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^\\{p=0\\.5, span\\.gen_ai\\.response\\.model=\"([^\"]+)\"\\}$/",
+            "renamePattern": "P50 $1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^\\{p=0\\.9, span\\.gen_ai\\.response\\.model=\"([^\"]+)\"\\}$/",
+            "renamePattern": "P90 $1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^\\{p=0\\.50, span\\.gen_ai\\.response\\.model=\"([^\"]+)\"\\}$/",
+            "renamePattern": "P50 $1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^\\{p=0\\.90, span\\.gen_ai\\.response\\.model=\"([^\"]+)\"\\}$/",
+            "renamePattern": "P90 $1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^\\{.*p=0\\.5.*span\\.gen_ai\\.response\\.model=\"([^\"]+)\".*\\}$/",
+            "renamePattern": "P50 $1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^\\{.*p=0\\.9.*span\\.gen_ai\\.response\\.model=\"([^\"]+)\".*\\}$/",
+            "renamePattern": "P90 $1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^\\{.*p=0\\.5.*span:name=\"([^\"]+)\".*\\}$/",
+            "renamePattern": "P50 $1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^\\{.*p=0\\.9.*span:name=\"([^\"]+)\".*\\}$/",
+            "renamePattern": "P90 $1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^\\{.*p=0\\.5.*name=\"([^\"]+)\".*\\}$/",
+            "renamePattern": "P50 $1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^\\{.*p=0\\.9.*name=\"([^\"]+)\".*\\}$/",
+            "renamePattern": "P90 $1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^span\\.gen_ai\\.response\\.model=\"([^\"]+)\"$/",
+            "renamePattern": "$1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^span:name=\"([^\"]+)\"$/",
+            "renamePattern": "$1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": ".*p=0\\\\.5.*span\\\\.gen_ai\\\\.response\\\\.model=\"([^\"]+)\".*",
+            "renamePattern": "P50 $1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": ".*p=0\\\\.9.*span\\\\.gen_ai\\\\.response\\\\.model=\"([^\"]+)\".*",
+            "renamePattern": "P90 $1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": ".*p=0\\\\.5.*span:name=\"([^\"]+)\".*",
+            "renamePattern": "P50 $1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": ".*p=0\\\\.9.*span:name=\"([^\"]+)\".*",
+            "renamePattern": "P90 $1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": ".*span\\\\.gen_ai\\\\.response\\\\.model=\"([^\"]+)\".*",
+            "renamePattern": "$1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": ".*span:name=\"([^\"]+)\".*",
+            "renamePattern": "$1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": ".*span\\\\.gen_ai\\\\.tool\\\\.name=\"([^\"]+)\".*",
+            "renamePattern": "$1"
+          }
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "tempo",
+        "uid": "${tempo_ds}"
+      },
+      "description": "TTFT percentiles grouped by model attribute and span-name fallback.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "fillOpacity": 80,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineWidth": 1,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 17
+      },
+      "id": 5,
+      "options": {
+        "barRadius": 0.05,
+        "barWidth": 0.7,
+        "fullHighlight": false,
+        "groupWidth": 0.7,
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "orientation": "horizontal",
+        "showValue": "auto",
+        "stacking": "none",
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        },
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0
+      },
+      "pluginVersion": "12.3.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "tempo",
+            "uid": "${tempo_ds}"
+          },
+          "query": "{ resource.service.name =~ \"${source:regex}\" && span.copilot_chat.time_to_first_token != nil && span.gen_ai.response.model != nil } | quantile_over_time(span.copilot_chat.time_to_first_token, .50) by (span.gen_ai.response.model)",
+          "queryType": "traceql",
+          "refId": "A",
+          "legendFormat": "P50 {{span.gen_ai.response.model}}"
+        },
+        {
+          "datasource": {
+            "type": "tempo",
+            "uid": "${tempo_ds}"
+          },
+          "query": "{ resource.service.name =~ \"${source:regex}\" && span.copilot_chat.time_to_first_token != nil && span.gen_ai.response.model != nil } | quantile_over_time(span.copilot_chat.time_to_first_token, .90) by (span.gen_ai.response.model)",
+          "queryType": "traceql",
+          "refId": "B",
+          "legendFormat": "P90 {{span.gen_ai.response.model}}"
+        },
+        {
+          "datasource": {
+            "type": "tempo",
+            "uid": "${tempo_ds}"
+          },
+          "query": "{ resource.service.name =~ \"${source:regex}\" && span.copilot_chat.time_to_first_token != nil && span:name =~ \".*(chat|gpt|claude|gemini).*\" } | quantile_over_time(span.copilot_chat.time_to_first_token, .50) by (span:name)",
+          "queryType": "traceql",
+          "refId": "C",
+          "legendFormat": "P50 {{span:name}}"
+        },
+        {
+          "datasource": {
+            "type": "tempo",
+            "uid": "${tempo_ds}"
+          },
+          "query": "{ resource.service.name =~ \"${source:regex}\" && span.copilot_chat.time_to_first_token != nil && span:name =~ \".*(chat|gpt|claude|gemini).*\" } | quantile_over_time(span.copilot_chat.time_to_first_token, .90) by (span:name)",
+          "queryType": "traceql",
+          "refId": "D",
+          "legendFormat": "P90 {{span:name}}"
+        }
+      ],
+      "title": "Time to First Token by Model / Span Name (P50 / P90)",
+      "type": "barchart",
+      "transformations": [
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^\\{p=0\\.5, span\\.gen_ai\\.response\\.model=\"([^\"]+)\"\\}$/",
+            "renamePattern": "P50 $1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^\\{p=0\\.9, span\\.gen_ai\\.response\\.model=\"([^\"]+)\"\\}$/",
+            "renamePattern": "P90 $1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^\\{p=0\\.50, span\\.gen_ai\\.response\\.model=\"([^\"]+)\"\\}$/",
+            "renamePattern": "P50 $1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^\\{p=0\\.90, span\\.gen_ai\\.response\\.model=\"([^\"]+)\"\\}$/",
+            "renamePattern": "P90 $1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^\\{.*p=0\\.5.*span\\.gen_ai\\.response\\.model=\"([^\"]+)\".*\\}$/",
+            "renamePattern": "P50 $1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^\\{.*p=0\\.9.*span\\.gen_ai\\.response\\.model=\"([^\"]+)\".*\\}$/",
+            "renamePattern": "P90 $1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^\\{.*p=0\\.5.*span:name=\"([^\"]+)\".*\\}$/",
+            "renamePattern": "P50 $1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^\\{.*p=0\\.9.*span:name=\"([^\"]+)\".*\\}$/",
+            "renamePattern": "P90 $1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^\\{.*p=0\\.5.*name=\"([^\"]+)\".*\\}$/",
+            "renamePattern": "P50 $1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^\\{.*p=0\\.9.*name=\"([^\"]+)\".*\\}$/",
+            "renamePattern": "P90 $1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^span\\.gen_ai\\.response\\.model=\"([^\"]+)\"$/",
+            "renamePattern": "$1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^span:name=\"([^\"]+)\"$/",
+            "renamePattern": "$1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": ".*p=0\\\\.5.*span\\\\.gen_ai\\\\.response\\\\.model=\"([^\"]+)\".*",
+            "renamePattern": "P50 $1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": ".*p=0\\\\.9.*span\\\\.gen_ai\\\\.response\\\\.model=\"([^\"]+)\".*",
+            "renamePattern": "P90 $1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": ".*p=0\\\\.5.*span:name=\"([^\"]+)\".*",
+            "renamePattern": "P50 $1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": ".*p=0\\\\.9.*span:name=\"([^\"]+)\".*",
+            "renamePattern": "P90 $1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": ".*span\\\\.gen_ai\\\\.response\\\\.model=\"([^\"]+)\".*",
+            "renamePattern": "$1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": ".*span:name=\"([^\"]+)\".*",
+            "renamePattern": "$1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": ".*span\\\\.gen_ai\\\\.tool\\\\.name=\"([^\"]+)\".*",
+            "renamePattern": "$1"
+          }
+        }
+      ]
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 25
+      },
+      "id": 103,
+      "panels": [],
+      "title": "Latency Trends",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "tempo",
+        "uid": "${tempo_ds}"
+      },
+      "description": "Average response duration over time by model from span duration.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 26
+      },
+      "id": 6,
+      "maxDataPoints": 60,
+      "options": {
+        "legend": {
+          "calcs": [
+            "mean"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": true,
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "12.3.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "tempo",
+            "uid": "${tempo_ds}"
+          },
+          "query": "{ resource.service.name =~ \"${source:regex}\" && span.gen_ai.response.model != nil } | avg_over_time(span:duration) by (span.gen_ai.response.model)",
+          "queryType": "traceql",
+          "refId": "A",
+          "legendFormat": "{{span.gen_ai.response.model}}"
+        },
+        {
+          "datasource": {
+            "type": "tempo",
+            "uid": "${tempo_ds}"
+          },
+          "query": "{ resource.service.name =~ \"${source:regex}\" && span:name =~ \".*(chat|embeddings|embedding|gpt|claude|gemini).*\" } | avg_over_time(span:duration) by (span:name)",
+          "queryType": "traceql",
+          "refId": "B",
+          "legendFormat": "{{span:name}}"
+        }
+      ],
+      "title": "Avg Response Duration Over Time by Model / Span Name",
+      "type": "timeseries",
+      "transformations": [
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": ".*p=0\\\\.5.*span\\\\.gen_ai\\\\.response\\\\.model=\"([^\"]+)\".*",
+            "renamePattern": "P50 $1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": ".*p=0\\\\.9.*span\\\\.gen_ai\\\\.response\\\\.model=\"([^\"]+)\".*",
+            "renamePattern": "P90 $1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": ".*p=0\\\\.5.*span:name=\"([^\"]+)\".*",
+            "renamePattern": "P50 $1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": ".*p=0\\\\.9.*span:name=\"([^\"]+)\".*",
+            "renamePattern": "P90 $1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": ".*span\\\\.gen_ai\\\\.response\\\\.model=\"([^\"]+)\".*",
+            "renamePattern": "$1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": ".*span:name=\"([^\"]+)\".*",
+            "renamePattern": "$1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": ".*span\\\\.gen_ai\\\\.tool\\\\.name=\"([^\"]+)\".*",
+            "renamePattern": "$1"
+          }
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "tempo",
+        "uid": "${tempo_ds}"
+      },
+      "description": "Time-to-first-token P50/P90 over time. Requires copilot_chat.time_to_first_token as a numeric span attribute.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 26
+      },
+      "id": 7,
+      "maxDataPoints": 60,
+      "options": {
+        "legend": {
+          "calcs": [
+            "mean"
+          ],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": true,
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "12.3.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "tempo",
+            "uid": "${tempo_ds}"
+          },
+          "query": "{ resource.service.name =~ \"${source:regex}\" && span.copilot_chat.time_to_first_token != nil && span.gen_ai.response.model != nil } | quantile_over_time(span.copilot_chat.time_to_first_token, .50) by (span.gen_ai.response.model)",
+          "queryType": "traceql",
+          "refId": "A",
+          "legendFormat": "P50 {{span.gen_ai.response.model}}"
+        },
+        {
+          "datasource": {
+            "type": "tempo",
+            "uid": "${tempo_ds}"
+          },
+          "query": "{ resource.service.name =~ \"${source:regex}\" && span.copilot_chat.time_to_first_token != nil && span.gen_ai.response.model != nil } | quantile_over_time(span.copilot_chat.time_to_first_token, .90) by (span.gen_ai.response.model)",
+          "queryType": "traceql",
+          "refId": "B",
+          "legendFormat": "P90 {{span.gen_ai.response.model}}"
+        },
+        {
+          "datasource": {
+            "type": "tempo",
+            "uid": "${tempo_ds}"
+          },
+          "query": "{ resource.service.name =~ \"${source:regex}\" && span.copilot_chat.time_to_first_token != nil && span:name =~ \".*(chat|gpt|claude|gemini).*\" } | quantile_over_time(span.copilot_chat.time_to_first_token, .50) by (span:name)",
+          "queryType": "traceql",
+          "refId": "C",
+          "legendFormat": "P50 {{span:name}}"
+        },
+        {
+          "datasource": {
+            "type": "tempo",
+            "uid": "${tempo_ds}"
+          },
+          "query": "{ resource.service.name =~ \"${source:regex}\" && span.copilot_chat.time_to_first_token != nil && span:name =~ \".*(chat|gpt|claude|gemini).*\" } | quantile_over_time(span.copilot_chat.time_to_first_token, .90) by (span:name)",
+          "queryType": "traceql",
+          "refId": "D",
+          "legendFormat": "P90 {{span:name}}"
+        }
+      ],
+      "title": "Time to First Token (P50 / P90) Over Time",
+      "type": "timeseries",
+      "transformations": [
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^\\{p=0\\.5, span\\.gen_ai\\.response\\.model=\"([^\"]+)\"\\}$/",
+            "renamePattern": "P50 $1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^\\{p=0\\.9, span\\.gen_ai\\.response\\.model=\"([^\"]+)\"\\}$/",
+            "renamePattern": "P90 $1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^\\{p=0\\.50, span\\.gen_ai\\.response\\.model=\"([^\"]+)\"\\}$/",
+            "renamePattern": "P50 $1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^\\{p=0\\.90, span\\.gen_ai\\.response\\.model=\"([^\"]+)\"\\}$/",
+            "renamePattern": "P90 $1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^\\{.*p=0\\.5.*span\\.gen_ai\\.response\\.model=\"([^\"]+)\".*\\}$/",
+            "renamePattern": "P50 $1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^\\{.*p=0\\.9.*span\\.gen_ai\\.response\\.model=\"([^\"]+)\".*\\}$/",
+            "renamePattern": "P90 $1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^\\{.*p=0\\.5.*span:name=\"([^\"]+)\".*\\}$/",
+            "renamePattern": "P50 $1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^\\{.*p=0\\.9.*span:name=\"([^\"]+)\".*\\}$/",
+            "renamePattern": "P90 $1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^\\{.*p=0\\.5.*name=\"([^\"]+)\".*\\}$/",
+            "renamePattern": "P50 $1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^\\{.*p=0\\.9.*name=\"([^\"]+)\".*\\}$/",
+            "renamePattern": "P90 $1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^span\\.gen_ai\\.response\\.model=\"([^\"]+)\"$/",
+            "renamePattern": "$1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^span:name=\"([^\"]+)\"$/",
+            "renamePattern": "$1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": ".*p=0\\\\.5.*span\\\\.gen_ai\\\\.response\\\\.model=\"([^\"]+)\".*",
+            "renamePattern": "P50 $1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": ".*p=0\\\\.9.*span\\\\.gen_ai\\\\.response\\\\.model=\"([^\"]+)\".*",
+            "renamePattern": "P90 $1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": ".*p=0\\\\.5.*span:name=\"([^\"]+)\".*",
+            "renamePattern": "P50 $1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": ".*p=0\\\\.9.*span:name=\"([^\"]+)\".*",
+            "renamePattern": "P90 $1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": ".*span\\\\.gen_ai\\\\.response\\\\.model=\"([^\"]+)\".*",
+            "renamePattern": "$1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": ".*span:name=\"([^\"]+)\".*",
+            "renamePattern": "$1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": ".*span\\\\.gen_ai\\\\.tool\\\\.name=\"([^\"]+)\".*",
+            "renamePattern": "$1"
+          }
+        }
+      ]
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 34
+      },
+      "id": 104,
+      "panels": [],
+      "title": "Agent & Feature Activity",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "tempo",
+        "uid": "${tempo_ds}"
+      },
+      "description": "Breakdown of Copilot operations by span.gen_ai.operation.name.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            }
+          },
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 35
+      },
+      "id": 8,
+      "options": {
+        "displayLabels": [
+          "name",
+          "percent"
+        ],
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "values": [
+            "value",
+            "percent"
+          ]
+        },
+        "pieType": "donut",
+        "reduceOptions": {
+          "calcs": [
+            "sum"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        },
+        "sort": "desc"
+      },
+      "pluginVersion": "11.6.9",
+      "targets": [
+        {
+          "datasource": {
+            "type": "tempo",
+            "uid": "${tempo_ds}"
+          },
+          "query": "{ resource.service.name =~ \"${source:regex}\" && span.gen_ai.operation.name != nil } | count_over_time() by (span.gen_ai.operation.name)",
+          "queryType": "traceql",
+          "refId": "A",
+          "legendFormat": "{{span.gen_ai.operation.name}}"
+        }
+      ],
+      "title": "Copilot Operation Usage",
+      "type": "piechart",
+      "transformations": [
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": ".*p=0\\\\.5.*span\\\\.gen_ai\\\\.response\\\\.model=\"([^\"]+)\".*",
+            "renamePattern": "P50 $1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": ".*p=0\\\\.9.*span\\\\.gen_ai\\\\.response\\\\.model=\"([^\"]+)\".*",
+            "renamePattern": "P90 $1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": ".*p=0\\\\.5.*span:name=\"([^\"]+)\".*",
+            "renamePattern": "P50 $1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": ".*p=0\\\\.9.*span:name=\"([^\"]+)\".*",
+            "renamePattern": "P90 $1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": ".*span\\\\.gen_ai\\\\.response\\\\.model=\"([^\"]+)\".*",
+            "renamePattern": "$1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": ".*span:name=\"([^\"]+)\".*",
+            "renamePattern": "$1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": ".*span\\\\.gen_ai\\\\.tool\\\\.name=\"([^\"]+)\".*",
+            "renamePattern": "$1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": ".*span\\\\.gen_ai\\\\.operation\\\\.name=\"([^\"]+)\".*",
+            "renamePattern": "$1"
+          }
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "tempo",
+        "uid": "${tempo_ds}"
+      },
+      "description": "Top tool calls grouped by gen_ai.tool.name.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "fillOpacity": 80,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineWidth": 1,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              }
+            ]
+          },
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 35
+      },
+      "id": 9,
+      "options": {
+        "displayMode": "gradient",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "sum"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "valueMode": "color",
+        "namePlacement": "auto",
+        "sizing": "auto",
+        "minVizWidth": 8,
+        "minVizHeight": 16
+      },
+      "pluginVersion": "11.6.9",
+      "targets": [
+        {
+          "datasource": {
+            "type": "tempo",
+            "uid": "${tempo_ds}"
+          },
+          "query": "{ resource.service.name =~ \"${source:regex}\" && span.gen_ai.operation.name = \"execute_tool\" && span.gen_ai.tool.name != nil } | count_over_time() by (span.gen_ai.tool.name) | topk(7)",
+          "queryType": "traceql",
+          "refId": "A",
+          "legendFormat": "Tool {{span.gen_ai.tool.name}}"
+        },
+        {
+          "datasource": {
+            "type": "tempo",
+            "uid": "${tempo_ds}"
+          },
+          "query": "{ resource.service.name =~ \"${source:regex}\" && span.gen_ai.operation.name = \"execute_hook\" && span:name != nil } | count_over_time() by (span:name) | topk(7)",
+          "queryType": "traceql",
+          "refId": "B",
+          "legendFormat": "Hook {{span:name}}"
+        }
+      ],
+      "title": "Top Tool / Hook Calls",
+      "type": "bargauge",
+      "transformations": [
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^\\{?span\\.gen_ai\\.tool\\.name=\"([^\"]+)\"\\}?$/",
+            "renamePattern": "$1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^\\{?span:name=\"([^\"]+)\"\\}?$/",
+            "renamePattern": "$1"
+          }
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "tempo",
+        "uid": "${tempo_ds}"
+      },
+      "description": "Copilot activity over time grouped by chat, execute_hook, and execute_tool operations.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "normal"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 35
+      },
+      "id": 10,
+      "maxDataPoints": 60,
+      "options": {
+        "legend": {
+          "calcs": [
+            "sum"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": true,
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "11.6.9",
+      "targets": [
+        {
+          "datasource": {
+            "type": "tempo",
+            "uid": "${tempo_ds}"
+          },
+          "query": "{ resource.service.name =~ \"${source:regex}\" && span.gen_ai.operation.name =~ \"(chat|execute_hook|execute_tool|embeddings)\" } | count_over_time() by (span.gen_ai.operation.name)",
+          "queryType": "traceql",
+          "refId": "A"
+        }
+      ],
+      "title": "Chat, Hook & Tool Calls Over Time",
+      "type": "timeseries",
+      "transformations": [
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^chat$/",
+            "renamePattern": "Chat Calls"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^execute_hook$/",
+            "renamePattern": "Hook Calls"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^execute_tool$/",
+            "renamePattern": "Tool Calls"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^embeddings$/",
+            "renamePattern": "Embeddings"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^\\{.*span\\.gen_ai\\.operation\\.name=\"chat\".*\\}$/",
+            "renamePattern": "Chat Calls"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^\\{.*span\\.gen_ai\\.operation\\.name=\"execute_hook\".*\\}$/",
+            "renamePattern": "Hook Calls"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^\\{.*span\\.gen_ai\\.operation\\.name=\"execute_tool\".*\\}$/",
+            "renamePattern": "Tool Calls"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^\\{.*span\\.gen_ai\\.operation\\.name=\"embeddings\".*\\}$/",
+            "renamePattern": "Embeddings"
+          }
+        }
+      ]
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 43
+      },
+      "id": 105,
+      "panels": [],
+      "title": "Token Efficiency & Cost",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "tempo",
+        "uid": "${tempo_ds}"
+      },
+      "description": "Token usage metrics by model from Tempo TraceQL metrics.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 44
+      },
+      "id": 14,
+      "options": {
+        "displayMode": "gradient",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "sum"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "valueMode": "color",
+        "namePlacement": "auto",
+        "sizing": "auto",
+        "minVizWidth": 8,
+        "minVizHeight": 16
+      },
+      "pluginVersion": "11.6.9",
+      "targets": [
+        {
+          "datasource": {
+            "type": "tempo",
+            "uid": "${tempo_ds}"
+          },
+          "query": "{ resource.service.name =~ \"${source:regex}\" && span.gen_ai.usage.input_tokens != nil && span.gen_ai.response.model != nil } | sum_over_time(span.gen_ai.usage.input_tokens) by (span.gen_ai.response.model)",
+          "queryType": "traceql",
+          "refId": "B",
+          "legendFormat": "Input {{span.gen_ai.response.model}}"
+        },
+        {
+          "datasource": {
+            "type": "tempo",
+            "uid": "${tempo_ds}"
+          },
+          "query": "{ resource.service.name =~ \"${source:regex}\" && span.gen_ai.usage.output_tokens != nil && span.gen_ai.response.model != nil } | sum_over_time(span.gen_ai.usage.output_tokens) by (span.gen_ai.response.model)",
+          "queryType": "traceql",
+          "refId": "C",
+          "legendFormat": "Output {{span.gen_ai.response.model}}"
+        },
+        {
+          "datasource": {
+            "type": "tempo",
+            "uid": "${tempo_ds}"
+          },
+          "query": "{ resource.service.name =~ \"${source:regex}\" && span.gen_ai.usage.input_tokens != nil && span:name =~ \".*(chat|embeddings|embedding|gpt|claude|gemini).*\" } | sum_over_time(span.gen_ai.usage.input_tokens) by (span:name)",
+          "queryType": "traceql",
+          "refId": "E",
+          "legendFormat": "Input {{span:name}}"
+        },
+        {
+          "datasource": {
+            "type": "tempo",
+            "uid": "${tempo_ds}"
+          },
+          "query": "{ resource.service.name =~ \"${source:regex}\" && span.gen_ai.usage.output_tokens != nil && span:name =~ \".*(chat|embeddings|embedding|gpt|claude|gemini).*\" } | sum_over_time(span.gen_ai.usage.output_tokens) by (span:name)",
+          "queryType": "traceql",
+          "refId": "F",
+          "legendFormat": "Output {{span:name}}"
+        }
+      ],
+      "title": "Token Totals by Model / Span Name",
+      "type": "bargauge",
+      "transformations": [
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^sum_over_time$/",
+            "renamePattern": "Input Tokens"
+          },
+          "filter": {
+            "id": "byRefId",
+            "options": "B"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^sum_over_time$/",
+            "renamePattern": "Output Tokens"
+          },
+          "filter": {
+            "id": "byRefId",
+            "options": "C"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^sum_over_time$/",
+            "renamePattern": "Input Tokens"
+          },
+          "filter": {
+            "id": "byRefId",
+            "options": "E"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^sum_over_time$/",
+            "renamePattern": "Output Tokens"
+          },
+          "filter": {
+            "id": "byRefId",
+            "options": "F"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^span\\.gen_ai\\.response\\.model=\"([^\"]+)\"$/",
+            "renamePattern": "$1"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^span:name=\"([^\"]+)\"$/",
+            "renamePattern": "$1"
+          }
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "tempo",
+        "uid": "${tempo_ds}"
+      },
+      "description": "Input vs output tokens over time from Tempo TraceQL metrics.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "Tokens",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 30,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 44
+      },
+      "id": 15,
+      "options": {
+        "legend": {
+          "calcs": [
+            "sum",
+            "mean"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": true,
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "11.6.9",
+      "targets": [
+        {
+          "datasource": {
+            "type": "tempo",
+            "uid": "${tempo_ds}"
+          },
+          "query": "{ resource.service.name =~ \"${source:regex}\" && span.gen_ai.usage.input_tokens != nil } | sum_over_time(span.gen_ai.usage.input_tokens)",
+          "queryType": "traceql",
+          "refId": "A",
+          "legendFormat": "Input Tokens"
+        },
+        {
+          "datasource": {
+            "type": "tempo",
+            "uid": "${tempo_ds}"
+          },
+          "query": "{ resource.service.name =~ \"${source:regex}\" && span.gen_ai.usage.output_tokens != nil } | sum_over_time(span.gen_ai.usage.output_tokens)",
+          "queryType": "traceql",
+          "refId": "B",
+          "legendFormat": "Output Tokens"
+        }
+      ],
+      "title": "Input vs Output Tokens Over Time",
+      "type": "timeseries",
+      "transformations": [
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^sum_over_time$/",
+            "renamePattern": "Input Tokens"
+          },
+          "filter": {
+            "id": "byRefId",
+            "options": "A"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^\\{?sum_over_time\\}?$/",
+            "renamePattern": "Input Tokens"
+          },
+          "filter": {
+            "id": "byRefId",
+            "options": "A"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^sum_over_time$/",
+            "renamePattern": "Output Tokens"
+          },
+          "filter": {
+            "id": "byRefId",
+            "options": "B"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^\\{?sum_over_time\\}?$/",
+            "renamePattern": "Output Tokens"
+          },
+          "filter": {
+            "id": "byRefId",
+            "options": "B"
+          }
+        }
+      ]
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 52
+      },
+      "id": 106,
+      "panels": [],
+      "title": "Errors & Reliability",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "tempo",
+        "uid": "${tempo_ds}"
+      },
+      "description": "Error spans over time from Tempo grouped by span name.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "normal"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 53
+      },
+      "id": 11,
+      "maxDataPoints": 60,
+      "options": {
+        "legend": {
+          "calcs": [
+            "sum"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": true,
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "11.6.9",
+      "targets": [
+        {
+          "datasource": {
+            "type": "tempo",
+            "uid": "${tempo_ds}"
+          },
+          "query": "{ resource.service.name =~ \"${source:regex}\" && span:status = error } | count_over_time() by (span:name)",
+          "queryType": "traceql",
+          "refId": "A"
+        }
+      ],
+      "title": "Exceptions Over Time",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "tempo",
+        "uid": "${tempo_ds}"
+      },
+      "description": "Recent error traces from Tempo. Open a returned trace to inspect exception details in the trace view.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": true,
+            "inspect": true
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ExceptionType"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 120
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "timestamp"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 180
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 53
+      },
+      "id": 16,
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "countRows": true,
+          "enablePagination": true,
+          "fields": [],
+          "reducer": [
+            "count"
+          ],
+          "show": true
+        },
+        "showHeader": true,
+        "sortBy": [
+          {
+            "desc": true,
+            "displayName": "timestamp"
+          }
+        ]
+      },
+      "pluginVersion": "11.6.9",
+      "targets": [
+        {
+          "datasource": {
+            "type": "tempo",
+            "uid": "${tempo_ds}"
+          },
+          "query": "{ resource.service.name =~ \"${source:regex}\" && span:status = error }",
+          "queryType": "traceql",
+          "refId": "A",
+          "limit": 100,
+          "tableType": "traces"
+        }
+      ],
+      "title": "Error Trace Details (Tempo)",
+      "type": "table"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 61
+      },
+      "id": 107,
+      "panels": [],
+      "title": "Select a trace",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "tempo",
+        "uid": "${tempo_ds}"
+      },
+      "description": "Recent Copilot operations from Tempo. Click or copy the trace ID to inspect the full trace.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          },
+          "links": [
+            {
+              "targetBlank": false,
+              "title": "Open selected trace",
+              "url": "/d/${__dashboard.uid}/${__dashboard.slug}?var-copilotTraceId=${__data.fields.traceID}"
+            }
+          ],
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "timestamp"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 209
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "duration"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "custom.width",
+                "value": 122
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "success"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "applyToRow": false,
+                  "type": "color-background"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "options": {
+                      "False": {
+                        "color": "red",
+                        "index": 0
+                      }
+                    },
+                    "type": "value"
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 77
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "operation"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 287
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "model"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 189
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 62
+      },
+      "id": 108,
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "countRows": false,
+          "enablePagination": true,
+          "fields": "",
+          "reducer": [
+            "sum"
+          ],
+          "show": false
+        },
+        "showHeader": true,
+        "sortBy": [
+          {
+            "desc": true,
+            "displayName": "timestamp"
+          }
+        ]
+      },
+      "pluginVersion": "11.6.9",
+      "targets": [
+        {
+          "datasource": {
+            "type": "tempo",
+            "uid": "${tempo_ds}"
+          },
+          "query": "{ resource.service.name =~ \"${source:regex}\" }",
+          "queryType": "traceql",
+          "refId": "A",
+          "limit": 100,
+          "tableType": "traces"
+        }
+      ],
+      "title": "Recent Traces (Tempo)",
+      "type": "table"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 70
+      },
+      "id": 109,
+      "panels": [],
+      "title": "Trace detail",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "tempo",
+        "uid": "${tempo_ds}"
+      },
+      "description": "Trace visualization for the selected/pasted Trace ID. The Tempo query editor accepts a trace ID directly.",
+      "gridPos": {
+        "h": 27,
+        "w": 24,
+        "x": 0,
+        "y": 71
+      },
+      "id": 110,
+      "options": {
+        "spanFilters": {
+          "criticalPathOnly": false,
+          "matchesOnly": false,
+          "serviceNameOperator": "=",
+          "spanNameOperator": "=",
+          "tags": [
+            {
+              "id": "copilot-trace-001",
+              "operator": "="
+            }
+          ]
+        }
+      },
+      "pluginVersion": "11.6.9",
+      "targets": [
+        {
+          "datasource": {
+            "type": "tempo",
+            "uid": "${tempo_ds}"
+          },
+          "query": "$copilotTraceId",
+          "queryType": "traceql",
+          "refId": "A",
+          "limit": 20
+        }
+      ],
+      "title": "Trace Visualization (Tempo)",
+      "type": "traces"
+    }
+  ],
+  "preload": false,
+  "refresh": "30m",
+  "schemaVersion": 42,
+  "tags": [
+    "github-copilot",
+    "copilot",
+    "ai",
+    "llm",
+    "opentelemetry",
+    "tempo",
+    "traceql"
+  ],
+  "templating": {
+    "list": [
+      {
+        "current": {},
+        "label": "Tempo Data Source",
+        "name": "tempo_ds",
+        "options": [],
+        "query": "tempo",
+        "refresh": 1,
+        "regex": "",
+        "type": "datasource"
+      },
+      {
+        "current": {
+          "text": [
+            "copilot-chat",
+            "github-copilot"
+          ],
+          "value": [
+            "copilot-chat",
+            "github-copilot"
+          ]
+        },
+        "description": "Filter by OpenTelemetry resource.service.name.",
+        "includeAll": false,
+        "label": "Source",
+        "multi": true,
+        "name": "source",
+        "options": [
+          {
+            "selected": true,
+            "text": "VS Code Copilot",
+            "value": "copilot-chat"
+          },
+          {
+            "selected": true,
+            "text": "Copilot CLI",
+            "value": "github-copilot"
+          }
+        ],
+        "query": "VS Code Copilot : copilot-chat, Copilot CLI : github-copilot",
+        "type": "custom"
+      },
+      {
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "description": "Trace ID selected from a trace table or manually pasted.",
+        "hide": 2,
+        "label": "Trace ID",
+        "name": "copilotTraceId",
+        "options": [],
+        "query": "",
+        "type": "textbox"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "GitHub Copilot Observability - Tempo",
+  "uid": "github-copilot-tempo",
+  "version": 4,
+  "weekStart": "",
+  "id": null
+}

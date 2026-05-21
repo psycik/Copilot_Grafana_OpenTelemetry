@@ -1,0 +1,12 @@
+services:
+  tempo:
+    image: grafana/tempo:2.10.4
+    container_name: tempo
+    command: [ "-target=all", "-config.file=/etc/tempo/tempo.yaml" ]
+    volumes:
+      - /mnt/cache/appdata/tempo/config:/etc/tempo
+      - /mnt/cache/appdata/tempo/data:/var/tempo
+    ports:
+      - "3200:3200" # Tempo Query Port
+      - "4317:4317" # OTLP gRPC Receiver
+      - "4318:4318" # OTLP HTTP Receiver
