@@ -2,6 +2,10 @@
 
 This repository adapts the official GitHub Copilot observability dashboard from the Microsoft Learn guide for a Grafana Tempo backend. Instead of sending GitHub Copilot telemetry through Azure Monitor/Application Insights and querying it with KQL, this project keeps the workflow in Grafana by storing OpenTelemetry data in Tempo and querying it with TraceQL.
 
+## Sample dashboard
+
+![Sample Grafana dashboard for GitHub Copilot telemetry in Tempo](docs/sample-dashboard.png)
+
 ## What is in this repo
 
 - `GitHubCopilot-Tempo-Template.json` - a Grafana dashboard for GitHub Copilot telemetry stored in Tempo
